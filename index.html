@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peta Jelajah Nusantara Interaktif — Media Pembelajaran IPS SD</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            terakota: '#7C2D12',
+            terakotaBright: '#B45309',
+            emas: '#F59E0B',
+            zamrud: '#0F766E',
+            zamrudDark: '#115E59',
+            biruLaut: '#0369A1',
+            krem: '#FFFDF7',
+            kremSoft: '#FEF9EE',
+          },
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            body: ['Nunito', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #FFFDF7;
+      color: #1F2937;
+      background-image: radial-gradient(#FDE68A 0.9px, transparent 0.9px), radial-gradient(#BAE6FD 0.9px, #FFFDF7 0.9px);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
+    }
+
+    h1, h2, h3, .font-fredoka {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    @keyframes pulsePin {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+    .pin-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulsePin 1.8s infinite ease-in-out;
+    }
+
+    @keyframes slideUpFade {
+      0% { opacity: 0; transform: translateY(14px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-stage {
+      animation: slideUpFade 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes clapPop {
+      0% { transform: scale(0.85); }
+      50% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    .animate-clap {
+      animation: clapPop 0.35s ease-out;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-amber-200 selection:text-terakota">
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- TOP NAVIGATION & STAGE BAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-amber-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-terakota via-terakotaBright to-emas text-white flex items-center justify-center shadow shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9"/>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" fill-opacity="0.3"/>
+          </svg>
+        </div>
+        <div>
+          <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-zamrud block leading-none">Media Interaktif IPS SD • Kelas IV (1x35 Menit)</span>
+          <h1 class="text-sm sm:text-lg font-bold text-terakota leading-tight">Peta Jelajah Nusantara Interaktif</h1>
+        </div>
+      </div>
+
+      <!-- Stage Stepper Pills -->
+      <nav id="stage-nav" class="order-3 lg:order-2 w-full lg:w-auto flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" aria-label="Navigasi Tahap Pembelajaran">
+        <!-- Diisi oleh JS -->
+      </nav>
+
+      <!-- Audio & Fullscreen Controls -->
+      <div class="order-2 lg:order-3 flex items-center gap-2">
+        <button id="btn-mute" type="button" title="Suara Efek Interaktif"
+          class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-terakota font-extrabold text-xs flex items-center gap-1.5 border border-amber-300 transition cursor-pointer">
+          <span id="mute-icon">🔊</span>
+          <span id="mute-label" class="hidden sm:inline">Suara Aktif</span>
+        </button>
+        <button id="btn-fullscreen" type="button" title="Layar Penuh Proyektor"
+          class="px-3 py-2 rounded-xl bg-zamrud hover:bg-zamrudDark text-white font-extrabold text-xs flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+          <span>⛶</span>
+          <span class="hidden sm:inline">Layar Penuh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN INTERACTIVE STAGE VIEWPORT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6 flex flex-col justify-center">
+
+    <!-- ===================================================================== -->
+    <!-- TAHAP 1: COVER PEMBUKA & ICE BREAKING "TEPUK NUSANTARA" (Menit 00-03)  -->
+    <!-- ===================================================================== -->
+    <section id="stage-1" class="stage-panel animate-stage space-y-6">
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-terakota via-[#9A3412] to-biruLaut text-white p-6 sm:p-10 shadow-xl border-b-4 border-emas">
+        <div class="absolute -right-12 -top-12 w-60 h-60 rounded-full bg-amber-300/15 pointer-events-none"></div>
+        <div class="absolute -left-14 -bottom-14 w-64 h-64 rounded-full bg-teal-300/15 pointer-events-none"></div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-xs border border-white/25 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold text-amber-200">
+              <span>🇮🇩</span>
+              <span>Menit 00–03 • Pembukaan &amp; Ice Breaking Kelas IV SD (13 Siswa)</span>
+            </div>
+            <h2 class="text-3xl sm:text-5xl font-bold leading-tight tracking-tight">
+              PETA JELAJAH NUSANTARA INTERAKTIF
+            </h2>
+            <p class="text-base sm:text-lg text-amber-50/95 leading-relaxed">
+              Topik: <strong>Budaya dan Kearifan Lokal (Makanan Khas dan Rumah Adat Indonesia)</strong>. Mari berpetualang menjadi <em>Detektif Nusantara</em> bersama 3 kelompok hebat!
+            </p>
+
+            <!-- Kotak Interaktif Ice Breaking Tepuk Nusantara -->
+            <div class="bg-white/12 backdrop-blur-md border-2 border-amber-300/60 rounded-3xl p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-200 flex items-center gap-1.5">
+                  <span>👏</span>
+                  <span>Ice Breaking: Tepuk Nusantara</span>
+                </span>
+                <button id="btn-tepuk-nusantara" type="button"
+                  class="px-4 py-2 rounded-2xl bg-emas hover:bg-amber-400 text-terakota font-black text-xs sm:text-sm shadow-md transition transform active:scale-95 cursor-pointer">
+                  🥁 Mulai Tepuk Nusantara!
+                </button>
+              </div>
+
+              <!-- 3 Langkah Ritme Ketukan -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="tepuk-steps-grid">
+                <div id="tepuk-step-0" class="rounded-2xl bg-black/25 border border-white/20 p-3 text-center transition-all duration-300">
+                  <span class="text-xl block mb-1">👏👏👏</span>
+                  <p class="text-xs font-bold text-amber-200">Prok prok prok —</p>
+                  <p class="text-base sm:text-lg font-black tracking-wide">SABANG!</p>
+                </div>
+                <div id="tepuk-step-1" class="rounded-2xl bg-black/25 border border-white/20 p-3 text-center transition-all duration-300">
+                  <span class="text-xl block mb-1">👏👏👏</span>
+                  <p class="text-xs font-bold text-amber-200">Prok prok prok —</p>
+                  <p class="text-base sm:text-lg font-black tracking-wide">MERAUKE!</p>
+                </div>
+                <div id="tepuk-step-2" class="rounded-2xl bg-black/25 border border-white/20 p-3 text-center transition-all duration-300">
+                  <span class="text-xl block mb-1">🙌🇮🇩</span>
+                  <p class="text-xs font-bold text-amber-200">Prok prok prok —</p>
+                  <p class="text-xs sm:text-sm font-black leading-snug">Beda budaya, tetap satu, INDONESIA!</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-1">
+              <button type="button" onclick="goToStage(2)"
+                class="inline-flex items-center gap-2.5 bg-emerald-500 hover:bg-emerald-400 text-white font-black text-base sm:text-lg px-7 py-3.5 rounded-2xl shadow-lg border-b-4 border-emerald-700 transition transform active:scale-95 cursor-pointer">
+                <span>Mulai Petualangan</span>
+                <span>▶</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ilustrasi SVG Anak SD Berpakaian Adat & Peta Nusantara -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div class="bg-white/12 backdrop-blur-sm border-2 border-white/25 rounded-3xl p-5 w-full max-w-md shadow-inner">
+              <svg viewBox="0 0 360 250" class="w-full h-auto drop-shadow-md">
+                <!-- Langit & Matahari -->
+                <circle cx="305" cy="45" r="24" fill="#FBBF24"/>
+                <circle cx="305" cy="45" r="32" fill="#FBBF24" opacity="0.25"/>
+                <path d="M40 48 Q55 30 74 44 Q92 32 106 48 Z" fill="#FFFFFF" opacity="0.85"/>
+                <!-- Peta Siluet Nusantara di Latar -->
+                <path d="M32 115 Q52 105 70 128 L60 142 Q40 132 32 115 Z" fill="#34D399" opacity="0.7"/>
+                <path d="M84 148 Q125 144 162 152 L158 162 Q115 160 84 148 Z" fill="#34D399" opacity="0.7"/>
+                <path d="M135 102 Q165 92 182 115 Q168 135 142 130 Z" fill="#34D399" opacity="0.7"/>
+                <path d="M198 108 Q222 102 226 126 Q208 136 198 124 Z" fill="#34D399" opacity="0.7"/>
+                <path d="M268 118 Q308 110 332 134 L322 148 Q285 144 268 118 Z" fill="#34D399" opacity="0.7"/>
+
+                <!-- Anak 1 (Kiri - Pakaian Adat Minang/Melayu) -->
+                <g transform="translate(55, 118)">
+                  <!-- Badan Baju Adat Merah Emas -->
+                  <path d="M18 52 L54 52 L60 105 L12 105 Z" fill="#DC2626" stroke="#FBBF24" stroke-width="2.5"/>
+                  <line x1="36" y1="52" x2="36" y2="105" stroke="#FBBF24" stroke-width="2"/>
+                  <!-- Kepala & Suntiang/Destar -->
+                  <circle cx="36" cy="34" r="18" fill="#FDE68A" stroke="#78350F" stroke-width="2"/>
+                  <path d="M14 24 Q36 4 58 24 L52 14 Q36 0 20 14 Z" fill="#F59E0B" stroke="#78350F" stroke-width="1.5"/>
+                  <!-- Mata & Senyum -->
+                  <circle cx="30" cy="33" r="2.2" fill="#1F2937"/>
+                  <circle cx="42" cy="33" r="2.2" fill="#1F2937"/>
+                  <path d="M30 41 Q36 47 42 41" stroke="#7C2D12" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                  <!-- Tangan Melambai -->
+                  <path d="M14 60 L2 42" stroke="#FDE68A" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M58 60 L70 46" stroke="#FDE68A" stroke-width="6" stroke-linecap="round"/>
+                </g>
+
+                <!-- Anak 2 (Tengah - Pakaian Adat Jawa/Bugis) -->
+                <g transform="translate(144, 112)">
+                  <path d="M16 54 L56 54 L62 110 L10 110 Z" fill="#0F766E" stroke="#FDE68A" stroke-width="2.5"/>
+                  <circle cx="36" cy="34" r="19" fill="#FCD34D" stroke="#78350F" stroke-width="2"/>
+                  <!-- Blangkon / Songkok -->
+                  <path d="M17 28 Q36 12 55 28 Z" fill="#7C2D12"/>
+                  <circle cx="29" cy="34" r="2.3" fill="#1F2937"/>
+                  <circle cx="43" cy="34" r="2.3" fill="#1F2937"/>
+                  <path d="M29 42 Q36 49 43 42" stroke="#7C2D12" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+                  <!-- Bendera Merah Putih Kecil -->
+                  <line x1="64" y1="30" x2="64" y2="75" stroke="#FFFFFF" stroke-width="2.5"/>
+                  <rect x="64" y="30" width="24" height="8" fill="#EF4444"/>
+                  <rect x="64" y="38" width="24" height="8" fill="#FFFFFF"/>
+                </g>
+
+                <!-- Anak 3 (Kanan - Pakaian Adat Papua/Bali) -->
+                <g transform="translate(234, 118)">
+                  <path d="M18 52 L54 52 L60 105 L12 105 Z" fill="#D97706" stroke="#FEF3C7" stroke-width="2.5"/>
+                  <circle cx="36" cy="34" r="18" fill="#D97706" stroke="#451A03" stroke-width="2"/>
+                  <!-- Hiasan Kepala Bulu Cenderawasih -->
+                  <path d="M24 18 L18 4 M36 16 L36 2 M48 18 L54 4" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="30" cy="33" r="2.2" fill="#FFFFFF"/>
+                  <circle cx="42" cy="33" r="2.2" fill="#FFFFFF"/>
+                  <path d="M30 41 Q36 47 42 41" stroke="#FFFFFF" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                  <path d="M58 60 L72 42" stroke="#D97706" stroke-width="6" stroke-linecap="round"/>
+                </g>
+
+                <!-- Tanah Pulau Bawah -->
+                <rect x="20" y="220" width="320" height="16" rx="8" fill="#10B981"/>
+              </svg>
+              <p class="text-center text-xs sm:text-sm font-extrabold text-amber-200 mt-1">
+                "Dari Sabang sampai Merauke, Kaya Budaya &amp; Kearifan Lokal!"
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAHAP 2: APERSEPSI "TEBAK GAMBAR MISTERI" & TUJUAN BELAJAR (Menit 03-05)-->
+    <!-- ===================================================================== -->
+    <section id="stage-2" class="stage-panel hidden animate-stage space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-amber-200 shadow-lg space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-amber-100 pb-4">
+          <div>
+            <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-terakota mb-1">
+              Menit 03–05 • Apersepsi &amp; Pertanyaan Pemantik
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-terakota">Detektif, Dari Mana Asal Dua Budaya Misterius Ini?</h2>
+            <p class="text-xs sm:text-sm text-gray-600 mt-0.5">Ajak siswa menebak terlebih dahulu, lalu klik masing-masing tirai kartu untuk membuka jawabannya!</p>
+          </div>
+          <button type="button" onclick="resetMysteryCards()" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs cursor-pointer">
+            🔄 Tutup Tirai Lagi
+          </button>
+        </div>
+
+        <!-- 2 Kartu Misteri -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Kartu Misteri 1: Rumah Gadang -->
+          <div id="mystery-card-1" onclick="revealMystery(1)" role="button" tabindex="0"
+            class="relative rounded-3xl border-4 border-amber-300 bg-kremSoft p-6 min-h-[290px] flex flex-col items-center justify-center text-center shadow-md hover:shadow-xl transition cursor-pointer overflow-hidden group">
+            <!-- Tirai Tertutup -->
+            <div id="mystery-curtain-1" class="space-y-3">
+              <div class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-br from-terakota to-emas text-white flex items-center justify-center text-5xl font-fredoka font-bold shadow-lg group-hover:scale-110 transition">
+                ?
+              </div>
+              <span class="inline-block px-3 py-1 rounded-full bg-amber-200 text-terakota text-xs font-extrabold">KARTU MISTERI #1 • RUMAH ADAT</span>
+              <h3 class="text-lg sm:text-xl font-bold text-gray-800">Petunjuk: "Atapku melengkung runcing ke atas menyerupai tanduk kerbau!"</h3>
+              <p class="text-xs font-bold text-zamrud">👆 Klik kartu ini untuk membuka tirai jawaban!</p>
+            </div>
+
+            <!-- Jawaban Terbuka -->
+            <div id="mystery-reveal-1" class="hidden animate-stage w-full space-y-3">
+              <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">🎉 JAWABAN TERBUKA!</span>
+              <svg viewBox="0 0 260 140" class="w-full max-w-xs mx-auto h-36 drop-shadow">
+                <rect width="260" height="140" rx="16" fill="#FEF3C7"/>
+                <ellipse cx="130" cy="126" rx="95" ry="8" fill="#D97706" opacity="0.25"/>
+                <ellipse cx="80" cy="122" rx="9" ry="4" fill="#6B7280"/>
+                <ellipse cx="113" cy="122" rx="9" ry="4" fill="#6B7280"/>
+                <ellipse cx="147" cy="122" rx="9" ry="4" fill="#6B7280"/>
+                <ellipse cx="180" cy="122" rx="9" ry="4" fill="#6B7280"/>
+                <rect x="77" y="100" width="6" height="22" fill="#7C2D12"/>
+                <rect x="110" y="100" width="6" height="22" fill="#7C2D12"/>
+                <rect x="144" y="100" width="6" height="22" fill="#7C2D12"/>
+                <rect x="177" y="100" width="6" height="22" fill="#7C2D12"/>
+                <polygon points="62,70 198,70 190,102 70,102" fill="#9A3412" stroke="#451A03" stroke-width="2"/>
+                <rect x="86" y="78" width="14" height="16" rx="2" fill="#FDE68A"/>
+                <rect x="123" y="78" width="14" height="16" rx="2" fill="#FDE68A"/>
+                <rect x="160" y="78" width="14" height="16" rx="2" fill="#FDE68A"/>
+                <path d="M42 26 Q72 70 100 20 Q116 66 130 34 Q144 66 160 20 Q188 70 218 26 Q204 70 198 72 L62 72 Q56 70 42 26 Z" fill="#1F2937" stroke="#D97706" stroke-width="2.5"/>
+                <path d="M66 44 Q98 68 130 46 Q162 68 194 44" fill="none" stroke="#FBBF24" stroke-width="2.5"/>
+              </svg>
+              <h3 class="text-xl sm:text-2xl font-bold text-terakota">Rumah Gadang (Sumatera Barat)</h3>
+              <p class="text-xs sm:text-sm text-gray-700">Warisan arsitektur Suku Minangkabau dengan atap gonjong yang ikonik!</p>
+            </div>
+          </div>
+
+          <!-- Kartu Misteri 2: Papeda Papua -->
+          <div id="mystery-card-2" onclick="revealMystery(2)" role="button" tabindex="0"
+            class="relative rounded-3xl border-4 border-teal-300 bg-teal-50/50 p-6 min-h-[290px] flex flex-col items-center justify-center text-center shadow-md hover:shadow-xl transition cursor-pointer overflow-hidden group">
+            <!-- Tirai Tertutup -->
+            <div id="mystery-curtain-2" class="space-y-3">
+              <div class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-br from-zamrud to-biruLaut text-white flex items-center justify-center text-5xl font-fredoka font-bold shadow-lg group-hover:scale-110 transition">
+                ?
+              </div>
+              <span class="inline-block px-3 py-1 rounded-full bg-teal-200 text-zamrudDark text-xs font-extrabold">KARTU MISTERI #2 • MAKANAN KHAS</span>
+              <h3 class="text-lg sm:text-xl font-bold text-gray-800">Petunjuk: "Aku bubur sagu bening kenyal yang disantap bersama ikan kuah kuning!"</h3>
+              <p class="text-xs font-bold text-terakota">👆 Klik kartu ini untuk membuka tirai jawaban!</p>
+            </div>
+
+            <!-- Jawaban Terbuka -->
+            <div id="mystery-reveal-2" class="hidden animate-stage w-full space-y-3">
+              <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">🎉 JAWABAN TERBUKA!</span>
+              <svg viewBox="0 0 260 140" class="w-full max-w-xs mx-auto h-36 drop-shadow">
+                <rect width="260" height="140" rx="16" fill="#E0F2FE"/>
+                <path d="M72 72 Q72 116 130 116 Q188 116 188 72 Z" fill="#7C2D12" stroke="#451A03" stroke-width="2.5"/>
+                <ellipse cx="130" cy="72" rx="58" ry="17" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>
+                <ellipse cx="118" cy="70" rx="22" ry="10" fill="#FFFFFF" opacity="0.9" stroke="#CBD5E1" stroke-width="1.5"/>
+                <line x1="100" y1="42" x2="128" y2="76" stroke="#78350F" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="112" y1="40" x2="134" y2="75" stroke="#92400E" stroke-width="3.5" stroke-linecap="round"/>
+                <ellipse cx="156" cy="74" rx="14" ry="7" fill="#EA580C"/>
+                <circle cx="144" cy="66" r="3" fill="#16A34A"/>
+              </svg>
+              <h3 class="text-xl sm:text-2xl font-bold text-zamrudDark">Papeda &amp; Ikan Kuah Kuning (Papua)</h3>
+              <p class="text-xs sm:text-sm text-gray-700">Hidangan bergizi masyarakat Papua yang memanfaatkan kekayaan hutan sagu alami!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kotak Tujuan Pembelajaran -->
+        <div class="rounded-3xl bg-gradient-to-r from-amber-50 via-yellow-50 to-teal-50 border-2 border-emas p-5 sm:p-6 space-y-3">
+          <h3 class="text-lg sm:text-xl font-bold text-terakota flex items-center gap-2">
+            <span>🎯</span>
+            <span>Tujuan Petualangan Belajar Kita Hari Ini:</span>
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs sm:text-sm">
+            <div class="bg-white rounded-2xl p-4 border border-amber-200 flex items-start gap-3 shadow-xs">
+              <span class="text-2xl shrink-0">🗺️</span>
+              <p><strong>1. Mengenal Ragam Budaya:</strong> Mengidentifikasi minimal 6 pasang rumah adat dan makanan khas beserta daerah asalnya.</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-amber-200 flex items-start gap-3 shadow-xs">
+              <span class="text-2xl shrink-0">💡</span>
+              <p><strong>2. Menemukan Kearifan Lokal:</strong> Menganalisis kepandaian leluhur di balik bentuk rumah adat dan olahan makanan khas.</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-amber-200 flex items-start gap-3 shadow-xs">
+              <span class="text-2xl shrink-0">🤝</span>
+              <p><strong>3. Bekerja Sama &amp; Bangga Budaya:</strong> Kompak menyelesaikan misi kelompok NHT dan mengusulkan cara melestarikan budaya.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAHAP 3: PETA INTERAKTIF NUSANTARA (Menit 05-10 | Fase 2 Kooperatif)  -->
+    <!-- ===================================================================== -->
+    <section id="stage-3" class="stage-panel hidden animate-stage space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-biruLaut/30 shadow-lg space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-sky-100 text-biruLaut mb-1">
+              Menit 05–10 • Fase 2 Kooperatif: Eksplorasi Peta Digital
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-terakota">Pilih Pulau yang Ingin Kita Jelajahi!</h2>
+            <p class="text-xs sm:text-sm text-gray-600">Klik pin berwarna pada peta atau tombol pulau di bawah untuk membuka kartu budaya &amp; rahasia kearifan lokalnya.</p>
+          </div>
+
+          <!-- Progress Counter Pulau -->
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-2 text-center">
+            <span class="text-[11px] font-bold text-gray-500 block">Pulau Dijelajahi</span>
+            <span id="map-progress-badge" class="text-base sm:text-lg font-black text-terakota">0 / 6 Pulau ⭐</span>
+          </div>
+        </div>
+
+        <!-- Peta SVG Kepulauan Indonesia Interaktif -->
+        <div class="relative rounded-3xl bg-gradient-to-b from-sky-100 via-cyan-50 to-teal-100 border-2 border-sky-300 p-3 sm:p-5 overflow-hidden shadow-inner">
+          <svg viewBox="0 0 900 390" class="w-full h-auto select-none">
+            <!-- Garis Khatulistiwa & Kompas Dekoratif -->
+            <line x1="20" y1="195" x2="880" y2="195" stroke="#0284C7" stroke-width="1.2" stroke-dasharray="6 6" opacity="0.45"/>
+            <text x="30" y="188" fill="#0369A1" font-size="11" font-weight="bold" opacity="0.65">GARIS KHATULISTIWA (0°)</text>
+
+            <!-- Kompas Mini Pojok Kiri Bawah -->
+            <g transform="translate(65, 325)">
+              <circle cx="0" cy="0" r="26" fill="#FFFFFF" fill-opacity="0.85" stroke="#0369A1" stroke-width="2"/>
+              <polygon points="0,-20 5,0 0,20 -5,0" fill="#DC2626"/>
+              <polygon points="-20,0 0,-5 20,0 0,5" fill="#0369A1"/>
+              <text x="0" y="-29" text-anchor="middle" fill="#7C2D12" font-size="11" font-weight="900">U</text>
+            </g>
+
+            <!-- PULAU SUMATERA -->
+            <path d="M62 72 L105 92 L162 155 L208 212 L188 232 L138 182 L82 115 Z"
+              fill="#34D399" stroke="#065F46" stroke-width="2.5" class="hover:fill-emerald-300 transition cursor-pointer" onclick="openRegionModal('sumbar')"/>
+            <text x="120" y="172" fill="#064E3B" font-size="12" font-weight="800" pointer-events="none">SUMATERA</text>
+
+            <!-- PULAU JAWA -->
+            <path d="M218 255 L292 262 L378 272 L372 292 L285 284 L214 274 Z"
+              fill="#4ADE80" stroke="#166534" stroke-width="2.5" class="hover:fill-green-300 transition cursor-pointer" onclick="openRegionModal('jateng')"/>
+            <text x="275" y="306" fill="#14532D" font-size="12" font-weight="800" pointer-events="none">JAWA</text>
+
+            <!-- PULAU BALI & NUSA TENGGARA -->
+            <path d="M392 278 L422 280 L418 294 L388 292 Z"
+              fill="#FBBF24" stroke="#92400E" stroke-width="2.5" class="hover:fill-amber-300 transition cursor-pointer" onclick="openRegionModal('bali')"/>
+            <path d="M432 284 L485 288 L545 292 L540 302 L430 295 Z" fill="#6EE7B7" stroke="#065F46" stroke-width="1.8"/>
+            <text x="404" y="312" text-anchor="middle" fill="#78350F" font-size="11" font-weight="800" pointer-events="none">BALI</text>
+
+            <!-- PULAU KALIMANTAN -->
+            <path d="M312 105 L382 78 L435 102 L442 158 L405 198 L335 195 L302 155 Z"
+              fill="#2DD4BF" stroke="#115E59" stroke-width="2.5" class="hover:fill-teal-300 transition cursor-pointer" onclick="openRegionModal('kalimantan')"/>
+            <text x="372" y="162" text-anchor="middle" fill="#134E4A" font-size="12" font-weight="800" pointer-events="none">KALIMANTAN</text>
+
+            <!-- PULAU SULAWESI -->
+            <path d="M482 128 L555 112 L562 128 L518 142 L532 175 L562 192 L546 212 L515 192 L505 232 L482 228 L486 182 L472 155 Z"
+              fill="#38BDF8" stroke="#075985" stroke-width="2.5" class="hover:fill-sky-300 transition cursor-pointer" onclick="openRegionModal('sulsel')"/>
+            <text x="515" y="250" text-anchor="middle" fill="#0C4A6E" font-size="12" font-weight="800" pointer-events="none">SULAWESI</text>
+
+            <!-- KEPULAUAN MALUKU (Dekoratif) -->
+            <path d="M615 135 L632 132 L630 158 L614 155 Z M622 185 L655 182 L652 196 L620 194 Z" fill="#6EE7B7" stroke="#065F46" stroke-width="1.8"/>
+
+            <!-- PULAU PAPUA -->
+            <path d="M695 152 L748 144 L782 172 L848 182 L852 248 L792 242 L755 215 L712 196 L688 174 Z"
+              fill="#A78BFA" stroke="#4C1D95" stroke-width="2.5" class="hover:fill-violet-300 transition cursor-pointer" onclick="openRegionModal('papua')"/>
+            <text x="795" y="222" text-anchor="middle" fill="#3B0764" font-size="12" font-weight="800" pointer-events="none">PAPUA</text>
+
+            <!-- ================= 6 PIN INTERAKTIF BERDENYUT ================= -->
+            <!-- Pin 1: Sumatera Barat -->
+            <g class="pin-pulse cursor-pointer" onclick="openRegionModal('sumbar')" role="button" tabindex="0">
+              <circle cx="132" cy="148" r="22" fill="#EF4444" fill-opacity="0.25"/>
+              <circle cx="132" cy="148" r="15" fill="#DC2626" stroke="#FFFFFF" stroke-width="3"/>
+              <text x="132" y="153" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900">1</text>
+              <rect x="65" y="112" width="134" height="22" rx="11" fill="#7C2D12"/>
+              <text x="132" y="127" text-anchor="middle" fill="#FEF3C7" font-size="11" font-weight="800">Sumatera Barat <tspan id="star-sumbar"></tspan></text>
+            </g>
+
+            <!-- Pin 2: Jawa Tengah -->
+            <g class="pin-pulse cursor-pointer" onclick="openRegionModal('jateng')" role="button" tabindex="0">
+              <circle cx="295" cy="272" r="22" fill="#F59E0B" fill-opacity="0.3"/>
+              <circle cx="295" cy="272" r="15" fill="#D97706" stroke="#FFFFFF" stroke-width="3"/>
+              <text x="295" y="277" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900">2</text>
+              <rect x="235" y="234" width="120" height="22" rx="11" fill="#78350F"/>
+              <text x="295" y="249" text-anchor="middle" fill="#FEF3C7" font-size="11" font-weight="800">Jawa Tengah <tspan id="star-jateng"></tspan></text>
+            </g>
+
+            <!-- Pin 3: Sulawesi Selatan -->
+            <g class="pin-pulse cursor-pointer" onclick="openRegionModal('sulsel')" role="button" tabindex="0">
+              <circle cx="496" cy="202" r="22" fill="#0284C7" fill-opacity="0.3"/>
+              <circle cx="496" cy="202" r="15" fill="#0369A1" stroke="#FFFFFF" stroke-width="3"/>
+              <text x="496" y="207" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900">3</text>
+              <rect x="430" y="164" width="136" height="22" rx="11" fill="#0C4A6E"/>
+              <text x="498" y="179" text-anchor="middle" fill="#E0F2FE" font-size="11" font-weight="800">Sulawesi Selatan <tspan id="star-sulsel"></tspan></text>
+            </g>
+
+            <!-- Pin 4: Kalimantan -->
+            <g class="pin-pulse cursor-pointer" onclick="openRegionModal('kalimantan')" role="button" tabindex="0">
+              <circle cx="378" cy="132" r="22" fill="#0F766E" fill-opacity="0.3"/>
+              <circle cx="378" cy="132" r="15" fill="#0F766E" stroke="#FFFFFF" stroke-width="3"/>
+              <text x="378" y="137" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900">4</text>
+              <rect x="322" y="94" width="112" height="22" rx="11" fill="#134E4A"/>
+              <text x="378" y="109" text-anchor="middle" fill="#CCFBF1" font-size="11" font-weight="800">Kalimantan <tspan id="star-kalimantan"></tspan></text>
+            </g>
+
+            <!-- Pin 5: Bali -->
+            <g class="pin-pulse cursor-pointer" onclick="openRegionModal('bali')" role="button" tabindex="0">
+              <circle cx="405" cy="285" r="20" fill="#EA580C" fill-opacity="0.3"/>
+              <circle cx="405" cy="285" r="14" fill="#EA580C" stroke="#FFFFFF" stroke-width="3"/>
+              <text x="405" y="290" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="900">5</text>
+              <rect x="370" y="318" width="72" height="22" rx="11" fill="#9A3412"/>
+              <text x="406" y="333" text-anchor="middle" fill="#FFEDD5" font-size="11" font-weight="800">Bali <tspan id="star-bali"></tspan></text>
+            </g>
+
+            <!-- Pin 6: Papua -->
+            <g class="pin-pulse cursor-pointer" onclick="openRegionModal('papua')" role="button" tabindex="0">
+              <circle cx="785" cy="192" r="22" fill="#7C3AED" fill-opacity="0.3"/>
+              <circle cx="785" cy="192" r="15" fill="#6D28D9" stroke="#FFFFFF" stroke-width="3"/>
+              <text x="785" y="197" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900">6</text>
+              <rect x="742" y="154" width="88" height="22" rx="11" fill="#4C1D95"/>
+              <text x="786" y="169" text-anchor="middle" fill="#EDE9FE" font-size="11" font-weight="800">Papua <tspan id="star-papua"></tspan></text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Baris Tombol Cepat Pulau (Akses Mudah di Tablet/HP) -->
+        <div id="map-quick-buttons" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <!-- Diisi oleh JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAHAP 4: MISI KELOMPOK KOOPERATIF & TIMER 8 MENIT (Menit 10-20)       -->
+    <!-- ===================================================================== -->
+    <section id="stage-4" class="stage-panel hidden animate-stage space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Kolom Kiri: Pembagian 13 Siswa (3 Kelompok NHT) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border-2 border-amber-200 shadow-lg space-y-4">
+          <div>
+            <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-terakota mb-1">
+              Menit 10–20 • Fase 3 &amp; 4 Kooperatif (NHT &amp; Make a Match)
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-terakota">Pembagian 13 Detektif Nusantara (3 Kelompok)</h2>
+            <p class="text-xs sm:text-sm text-gray-600">Pakai Kartu Nomor Kepala kalian! Semua anggota wajib paham jawaban karena nomor akan diundi.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <!-- Kelompok 1: Tim Tongkonan -->
+            <div class="rounded-2xl bg-sky-50 border-2 border-biruLaut/40 p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-biruLaut text-base">1. Tim Tongkonan</h3>
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-biruLaut text-white">4 Siswa</span>
+              </div>
+              <ul class="text-xs space-y-1.5 text-gray-800">
+                <li class="bg-white px-2.5 py-1.5 rounded-xl border border-sky-200"><strong>No. 1: Andi</strong> (Ketua)</li>
+                <li class="bg-white px-2.5 py-1.5 rounded-xl border border-sky-200"><strong>No. 2: Bunga</strong> (Pencatat)</li>
+                <li class="bg-white px-2.5 py-1.5 rounded-xl border border-sky-200"><strong>No. 3: Cakra</strong> (Penjelajah Peta)</li>
+                <li class="bg-white px-2.5 py-1.5 rounded-xl border border-sky-200"><strong>No. 4: Dinda</strong> (Juru Bicara)</li>
+              </ul>
+            </div>
+
+            <!-- Kelompok 2: Tim Gadang -->
+            <div class="rounded-2xl bg-amber-50 border-2 border-terakota/40 p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-terakota text-base">2. Tim Gadang</h3>
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-terakota text-white">4 Siswa</span>
+              </div>
+              <ul class="text-xs space-y-1.5 text-gray-800">
+                <li class="bg-white px-2.5 py-1.5 rounded-xl border border-amber-200"><strong>No. 1: Eka</strong> (Ketua)</li>
+                <li class="bg-white px-2.5 py-1.5 rounded-xl border border-amber-200"><strong>No. 2: Fajar</strong> (Pencatat)</li>
+                <li class="bg-white px-2.5 py-1.5 rounded-xl border border-amber-200"><strong>No. 3: Gita</strong> (Penjelajah Peta)</li>
+                <li class="bg-white px-2.5 py-1.5 rounded-xl border border-amber-200"><strong>No. 4: Hadi</strong> (Juru Bicara)</li>
+              </ul>
+            </div>
+
+            <!-- Kelompok 3: Tim Joglo -->
+            <div class="rounded-2xl bg-teal-50 border-2 border-zamrud/40 p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-zamrudDark text-base">3. Tim Joglo</h3>
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-zamrud text-white">5 Siswa</span>
+              </div>
+              <ul class="text-xs space-y-1.5 text-gray-800">
+                <li class="bg-white px-2.5 py-1.5 rounded-xl border border-teal-200"><strong>No. 1: Indah</strong> (Ketua)</li>
+                <li class="bg-white px-2.5 py-1.5 rounded-xl border border-teal-200"><strong>No. 2: Joko</strong> (Pencatat)</li>
+                <li class="bg-white px-2.5 py-1.5 rounded-xl border border-teal-200"><strong>No. 3: Kirana</strong> (Penjelajah Peta)</li>
+                <li class="bg-white px-2.5 py-1.5 rounded-xl border border-teal-200"><strong>No. 4: Lutfi</strong> (Juru Bicara)</li>
+                <li class="bg-white px-2.5 py-1.5 rounded-xl border border-teal-200"><strong>No. 5: Mira</strong> (Pengatur Waktu)</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Panel 3 Langkah Misi LKPD -->
+          <div class="rounded-2xl bg-kremSoft border border-amber-300 p-4 space-y-2">
+            <h4 class="text-sm font-extrabold text-terakota">📋 3 Langkah Misi LKPD "Detektif Nusantara":</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div class="bg-white p-3 rounded-xl border border-amber-200">
+                <strong class="text-zamrud block mb-0.5">Misi 1: Make a Match</strong>
+                Jodohkan kartu Daerah, Rumah Adat, dan Makanan Khas pada LKPD.
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-amber-200">
+                <strong class="text-terakota block mb-0.5">Misi 2: Analisis Kearifan</strong>
+                Temukan alasan kepandaian leluhur di balik bentuk rumah &amp; masakan.
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-amber-200">
+                <strong class="text-amber-700 block mb-0.5">Misi 3: Kartu Budaya</strong>
+                Gambar sketsa budaya daerah pilihan &amp; tulis 1 kalimat ajakan!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Timer Digital Mundur 08:00 -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-6 border-2 border-zamrud/40 shadow-lg flex flex-col items-center text-center space-y-4">
+          <span class="text-xs font-extrabold uppercase tracking-wider px-3.5 py-1 rounded-full bg-teal-100 text-zamrudDark">
+            ⏱️ Pengatur Waktu Diskusi Kelompok
+          </span>
+          <h3 class="text-xl font-bold text-terakota">Timer Misi Detektif Nusantara</h3>
+
+          <!-- Lingkaran Progres SVG Timer -->
+          <div class="relative w-52 h-52 flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 180 180">
+              <circle cx="90" cy="90" r="78" fill="none" stroke="#E5E7EB" stroke-width="12"/>
+              <circle id="timer-ring" cx="90" cy="90" r="78" fill="none" stroke="#0F766E" stroke-width="12"
+                stroke-linecap="round" stroke-dasharray="490" stroke-dashoffset="0" class="transition-all duration-500"/>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="timer-display" class="font-fredoka text-4xl sm:text-5xl font-bold text-zamrudDark tracking-wider">08:00</span>
+              <span id="timer-status-text" class="text-xs font-bold text-gray-500 mt-1">Siap Dimulai</span>
+            </div>
+          </div>
+
+          <!-- Tombol Kontrol Timer -->
+          <div class="flex flex-wrap justify-center gap-2 w-full">
+            <button id="btn-timer-start" type="button" onclick="startGroupTimer()"
+              class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow cursor-pointer">
+              ▶ Mulai
+            </button>
+            <button id="btn-timer-pause" type="button" onclick="pauseGroupTimer()"
+              class="px-4 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-white font-extrabold text-sm shadow cursor-pointer">
+              ⏸ Jeda
+            </button>
+            <button type="button" onclick="resetGroupTimer()"
+              class="px-4 py-2.5 rounded-2xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-extrabold text-sm cursor-pointer">
+              🔄 Reset
+            </button>
+          </div>
+
+          <div class="flex items-center justify-center gap-2 pt-1">
+            <button type="button" onclick="adjustGroupTimer(-60)" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-terakota font-bold text-xs cursor-pointer">
+              -1 Menit
+            </button>
+            <button type="button" onclick="adjustGroupTimer(60)" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-terakota font-bold text-xs cursor-pointer">
+              +1 Menit
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAHAP 5: RODA UNDIAN NOMOR KEPALA NHT & PAPAN SKOR BINTANG (Menit 20-25)-->
+    <!-- ===================================================================== -->
+    <section id="stage-5" class="stage-panel hidden animate-stage space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Kolom Kiri: Roda Putar Nomor Kepala NHT -->
+        <div class="lg:col-span-6 bg-white rounded-3xl p-6 border-2 border-amber-300 shadow-lg flex flex-col items-center text-center space-y-4">
+          <div>
+            <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-terakota mb-1">
+              Menit 20–25 • Fase 5 Evaluasi Presentasi NHT
+            </span>
+            <h2 class="text-2xl font-bold text-terakota">Roda Undian Nomor Kepala!</h2>
+            <p class="text-xs text-gray-600">Putar roda untuk menentukan nomor kepala juru bicara tiap kelompok!</p>
+          </div>
+
+          <!-- Canvas Roda Putar + Jarum Penunjuk -->
+          <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
+            <!-- Jarum Penunjuk Atas -->
+            <div class="absolute -top-3 z-10 w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-t-[26px] border-t-terakota drop-shadow"></div>
+            <canvas id="wheel-canvas" width="280" height="280" class="w-full h-full rounded-full shadow-xl border-4 border-terakota"></canvas>
+          </div>
+
+          <button id="btn-spin-wheel" type="button" onclick="spinNHTWheel()"
+            class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-terakota to-emas hover:opacity-95 text-white font-black text-base shadow-lg border-b-4 border-amber-900 transition transform active:scale-95 cursor-pointer">
+            🎡 PUTAR NOMOR KEPALA!
+          </button>
+
+          <!-- Hasil Undian Otomatis -->
+          <div id="nht-result-box" class="w-full rounded-2xl bg-amber-50 border-2 border-amber-300 p-4 text-left space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase text-terakota">🎤 Juru Bicara Terpilih:</span>
+              <span id="nht-picked-number" class="px-3 py-0.5 rounded-full bg-terakota text-white text-xs font-black">Belum Diundi</span>
+            </div>
+            <div id="nht-speakers-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <div class="bg-white p-2.5 rounded-xl border border-sky-200 text-center text-gray-500">Tim Tongkonan: -</div>
+              <div class="bg-white p-2.5 rounded-xl border border-amber-200 text-center text-gray-500">Tim Gadang: -</div>
+              <div class="bg-white p-2.5 rounded-xl border border-teal-200 text-center text-gray-500">Tim Joglo: -</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Stopwatch 1 Menit & Papan Skor Bintang Kelompok -->
+        <div class="lg:col-span-6 space-y-5">
+          <!-- Stopwatch 1 Menit Presentasi -->
+          <div class="bg-white rounded-3xl p-5 border-2 border-sky-200 shadow-md flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase text-biruLaut block">⏱️ Stopwatch Presentasi (1 Menit / Tim)</span>
+              <span id="pres-timer-display" class="font-fredoka text-3xl font-bold text-biruLaut">01:00</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="startPresTimer()" class="px-4 py-2 rounded-xl bg-biruLaut hover:bg-sky-600 text-white font-bold text-xs cursor-pointer">▶ Mulai 1 Menit</button>
+              <button type="button" onclick="resetPresTimer()" class="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs cursor-pointer">🔄 Reset</button>
+            </div>
+          </div>
+
+          <!-- Papan Skor Bintang Interaktif -->
+          <div class="bg-white rounded-3xl p-6 border-2 border-emas shadow-lg space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase text-emas block">🏆 Papan Skor Bintang Kelas</span>
+                <h3 class="text-xl font-bold text-terakota">Klasemen Detektif Nusantara</h3>
+              </div>
+              <span class="text-2xl">⭐</span>
+            </div>
+
+            <div class="space-y-3" id="scoreboard-list">
+              <!-- Tim Tongkonan -->
+              <div class="rounded-2xl bg-sky-50 border-2 border-biruLaut/30 p-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span class="font-bold text-biruLaut text-base block">1. Tim Tongkonan</span>
+                  <span class="text-xs text-gray-600">Andi, Bunga, Cakra, Dinda</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="updateTeamScore('tongkonan', -5)" class="w-9 h-9 rounded-xl bg-white border border-gray-300 hover:bg-rose-50 text-rose-600 font-black text-sm cursor-pointer">-5</button>
+                  <div class="px-4 py-1.5 rounded-xl bg-biruLaut text-white font-fredoka font-bold text-lg min-w-[78px] text-center">
+                    <span id="score-tongkonan">0</span> ⭐
+                  </div>
+                  <button type="button" onclick="updateTeamScore('tongkonan', 10)" class="px-3 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs cursor-pointer">+10 ⭐</button>
+                </div>
+              </div>
+
+              <!-- Tim Gadang -->
+              <div class="rounded-2xl bg-amber-50 border-2 border-terakota/30 p-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span class="font-bold text-terakota text-base block">2. Tim Gadang</span>
+                  <span class="text-xs text-gray-600">Eka, Fajar, Gita, Hadi</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="updateTeamScore('gadang', -5)" class="w-9 h-9 rounded-xl bg-white border border-gray-300 hover:bg-rose-50 text-rose-600 font-black text-sm cursor-pointer">-5</button>
+                  <div class="px-4 py-1.5 rounded-xl bg-terakota text-white font-fredoka font-bold text-lg min-w-[78px] text-center">
+                    <span id="score-gadang">0</span> ⭐
+                  </div>
+                  <button type="button" onclick="updateTeamScore('gadang', 10)" class="px-3 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs cursor-pointer">+10 ⭐</button>
+                </div>
+              </div>
+
+              <!-- Tim Joglo -->
+              <div class="rounded-2xl bg-teal-50 border-2 border-zamrud/30 p-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span class="font-bold text-zamrudDark text-base block">3. Tim Joglo</span>
+                  <span class="text-xs text-gray-600">Indah, Joko, Kirana, Lutfi, Mira</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="updateTeamScore('joglo', -5)" class="w-9 h-9 rounded-xl bg-white border border-gray-300 hover:bg-rose-50 text-rose-600 font-black text-sm cursor-pointer">-5</button>
+                  <div class="px-4 py-1.5 rounded-xl bg-zamrud text-white font-fredoka font-bold text-lg min-w-[78px] text-center">
+                    <span id="score-joglo">0</span> ⭐
+                  </div>
+                  <button type="button" onclick="updateTeamScore('joglo', 10)" class="px-3 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs cursor-pointer">+10 ⭐</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAHAP 6: GERBANG WORDWALL, MINI GAMESHOW QUIZ & REFLEKSI 5 JARI       -->
+    <!-- ===================================================================== -->
+    <section id="stage-6" class="stage-panel hidden animate-stage space-y-6">
+      <!-- Bagian A: Gerbang Wordwall & QR Code Otomatis -->
+      <div class="bg-gradient-to-r from-zamrudDark via-zamrud to-biruLaut text-white rounded-3xl p-5 sm:p-6 shadow-lg flex flex-col lg:flex-row items-center justify-between gap-5">
+        <div class="space-y-2.5 flex-1 w-full">
+          <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-white/15 text-amber-200">
+            Menit 25–35 • Gerbang Asesmen Digital Wordwall
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold">Kuis Interaktif Wordwall: Jelajah Budaya Nusantara</h2>
+          <p class="text-xs sm:text-sm text-teal-50">Tempel tautan aktivitas Wordwall kamu di bawah untuk membuat QR Code otomatis bagi siswa, atau mainkan Mode Gameshow Langsung di bawah ini!</p>
+          <div class="flex flex-col sm:flex-row gap-2 pt-1">
+            <input id="wordwall-url-input" type="url" value="https://wordwall.net" placeholder="Tempel link Wordwall kamu di sini..."
+              class="flex-1 px-4 py-2.5 rounded-2xl text-gray-900 text-xs sm:text-sm font-bold bg-white border-2 border-amber-300 focus:outline-none" />
+            <button type="button" onclick="updateWordwallQR()" class="px-4 py-2.5 rounded-2xl bg-white/20 hover:bg-white/30 text-white font-extrabold text-xs sm:text-sm border border-white/30 cursor-pointer">
+              🔄 Perbarui QR
+            </button>
+            <a id="wordwall-launch-link" href="https://wordwall.net" target="_blank" rel="noopener noreferrer"
+              class="px-5 py-2.5 rounded-2xl bg-emas hover:bg-amber-400 text-terakota font-black text-xs sm:text-sm shadow text-center">
+              🚀 Buka Wordwall
+            </a>
+          </div>
+        </div>
+
+        <!-- QR Code Visual Box -->
+        <div class="bg-white p-3 rounded-2xl text-center shrink-0 shadow-md">
+          <img id="wordwall-qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=https://wordwall.net"
+            alt="QR Code Wordwall" class="w-28 h-28 mx-auto rounded-lg"
+            onerror="this.src='https://placehold.co/130x130/FFFDF7/7C2D12?text=QR+Wordwall'" />
+          <span class="block text-[10px] font-extrabold text-terakota mt-1">Pindai QR Kuis</span>
+        </div>
+      </div>
+
+      <!-- Bagian B: Live Gameshow Quiz (5 Soal Cadangan / Simulasi Langsung) -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-amber-300 shadow-lg space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-amber-100 pb-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase text-terakota block">🎮 Mode Gameshow Langsung di Layar (5 Soal Cepat)</span>
+            <h3 class="text-xl font-bold text-zamrudDark">Gameshow Quiz: Detektif Budaya Nusantara</h3>
+          </div>
+
+          <!-- Power-Ups & Timer Soal -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="gs-timer-pill" class="px-3.5 py-1.5 rounded-xl bg-amber-100 text-terakota font-fredoka font-bold text-sm border border-amber-300">
+              ⏱️ 30d
+            </span>
+            <button id="btn-power-5050" type="button" onclick="usePower5050()"
+              class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs shadow-xs cursor-pointer">
+              ✂️ Power-Up 50:50
+            </button>
+            <button id="btn-power-double" type="button" onclick="usePowerDouble()"
+              class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs shadow-xs cursor-pointer">
+              ⚡ 2x Poin
+            </button>
+            <button type="button" onclick="restartGameshow()"
+              class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs cursor-pointer">
+              🔄 Ulang
+            </button>
+          </div>
+        </div>
+
+        <div id="gameshow-body" class="space-y-4">
+          <!-- Diisi oleh JS -->
+        </div>
+      </div>
+
+      <!-- Bagian C: Penghargaan Kelompok & Refleksi 5 Jari -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Penghargaan Lencana Kelompok -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border-2 border-emas shadow-md space-y-3">
+          <h3 class="text-lg sm:text-xl font-bold text-terakota flex items-center gap-2">
+            <span>🏅</span>
+            <span>Penghargaan Detektif Nusantara</span>
+          </h3>
+          <div class="space-y-2.5 text-xs sm:text-sm">
+            <div class="p-3 rounded-2xl bg-amber-50 border border-amber-300 flex items-center justify-between">
+              <div>
+                <strong class="text-terakota block">⭐ Bintang Terkompak</strong>
+                <span class="text-gray-600">Tim Gadang (Eka, Fajar, Gita, Hadi)</span>
+              </div>
+              <span class="text-2xl">🤝</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-teal-50 border border-teal-300 flex items-center justify-between">
+              <div>
+                <strong class="text-zamrudDark block">🎨 Bintang Terkreatif</strong>
+                <span class="text-gray-600">Tim Joglo (Indah, Joko, Kirana, Lutfi, Mira)</span>
+              </div>
+              <span class="text-2xl">✨</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-sky-50 border border-sky-300 flex items-center justify-between">
+              <div>
+                <strong class="text-biruLaut block">⚡ Bintang Tercepat</strong>
+                <span class="text-gray-600">Tim Tongkonan (Andi, Bunga, Cakra, Dinda)</span>
+              </div>
+              <span class="text-2xl">🚀</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Refleksi 5 Jari Interaktif -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border-2 border-zamrud/40 shadow-md space-y-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase text-zamrud block">Menit 32–35 • Refleksi Penutup</span>
+            <h3 class="text-lg sm:text-xl font-bold text-terakota">Refleksi 5 Jari: Bagaimana Perasaanmu Belajar Hari Ini?</h3>
+            <p class="text-xs text-gray-600">Ajak 13 siswa mengangkat jari mereka dan klik pilihan di layar untuk merayakannya!</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button type="button" onclick="selectReflection(5)"
+              class="p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-center transition transform active:scale-95 cursor-pointer">
+              <span class="text-3xl block mb-1">🖐️</span>
+              <strong class="text-emerald-900 text-sm block">5 Jari</strong>
+              <span class="text-xs text-emerald-700">Sangat Seru &amp; Paham!</span>
+            </button>
+            <button type="button" onclick="selectReflection(3)"
+              class="p-4 rounded-2xl border-2 border-amber-300 bg-amber-50 hover:bg-amber-100 text-center transition transform active:scale-95 cursor-pointer">
+              <span class="text-3xl block mb-1">🤟</span>
+              <strong class="text-amber-900 text-sm block">3 Jari</strong>
+              <span class="text-xs text-amber-700">Cukup Paham</span>
+            </button>
+            <button type="button" onclick="selectReflection(1)"
+              class="p-4 rounded-2xl border-2 border-sky-300 bg-sky-50 hover:bg-sky-100 text-center transition transform active:scale-95 cursor-pointer">
+              <span class="text-3xl block mb-1">☝️</span>
+              <strong class="text-sky-900 text-sm block">1 Jari</strong>
+              <span class="text-xs text-sky-700">Masih Butuh Bantuan</span>
+            </button>
+          </div>
+
+          <div id="reflection-feedback" class="hidden animate-stage rounded-2xl bg-gradient-to-r from-amber-100 to-teal-100 border-2 border-emas p-4 text-center">
+            <p id="reflection-feedback-text" class="text-sm sm:text-base font-extrabold text-terakota"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL DETAIL PULAU (TAHAP 3) -->
+  <div id="region-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="animate-stage bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto border-4 border-emas shadow-2xl">
+      <div id="region-modal-content">
+        <!-- Diisi oleh JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM STAGE NAVIGATION FOOTER -->
+  <footer class="bg-white/95 border-t-2 border-amber-200 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <button id="btn-prev-stage" type="button" onclick="prevStage()"
+        class="px-4 py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 disabled:opacity-40 text-terakota font-extrabold text-xs sm:text-sm transition cursor-pointer">
+        ◀ Tahap Sebelumnya
+      </button>
+
+      <div class="text-center">
+        <span id="footer-stage-caption" class="text-xs sm:text-sm font-extrabold text-zamrudDark">Tahap 1 dari 6 • Cover &amp; Ice Breaking</span>
+      </div>
+
+      <button id="btn-next-stage" type="button" onclick="nextStage()"
+        class="px-4 py-2.5 rounded-2xl bg-terakota hover:bg-terakotaBright disabled:opacity-40 text-white font-extrabold text-xs sm:text-sm shadow transition cursor-pointer">
+        Tahap Selanjutnya ▶
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. WEB AUDIO API SOUND ENGINE (EFEK SUARA BAWAAN TANPA FILE EKSTERNAL)
+    // =========================================================================
+    let isMuted = false;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (isMuted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+
+      if (type === 'click') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } else if (type === 'ting') {
+        [880, 1318.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.08);
+          gain.gain.setValueAtTime(0.2, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.45);
+        });
+      } else if (type === 'clap') {
+        // Simulasi tepuk tangan menggunakan white noise pendek
+        const bufferSize = ctx.sampleRate * 0.09;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.025));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1150;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.35, now);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(now);
+      } else if (type === 'tick') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(680, now);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.035);
+      } else if (type === 'correct' || type === 'fanfare') {
+        const notes = type === 'fanfare' ? [523.25, 659.25, 783.99, 1046.5] : [587.33, 880];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+          gain.gain.setValueAtTime(0.22, now + idx * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.1);
+          osc.stop(now + idx * 0.1 + 0.35);
+        });
+      } else if (type === 'wrong') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.linearRampToValueAtTime(165, now + 0.28);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } else if (type === 'bell') {
+        [784, 1046.5, 1318.5].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+          gain.gain.setValueAtTime(0.25, now + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.65);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.16);
+          osc.stop(now + idx * 0.16 + 0.65);
+        });
+      }
+    }
+
+    document.getElementById('btn-mute').addEventListener('click', () => {
+      isMuted = !isMuted;
+      document.getElementById('mute-icon').textContent = isMuted ? '🔇' : '🔊';
+      document.getElementById('mute-label').textContent = isMuted ? 'Suara Mati' : 'Suara Aktif';
+      if (!isMuted) playSound('click');
+    });
+
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      playSound('click');
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    // =========================================================================
+    // 2. DATA 6 DAERAH NUSANTARA (PETA INTERAKTIF TAHAP 3)
+    // =========================================================================
+    const regionsData = {
+      sumbar: {
+        id: 'sumbar',
+        num: 1,
+        name: 'Sumatera Barat',
+        tribe: 'Suku Minangkabau',
+        house: 'Rumah Gadang',
+        houseDesc: 'Atap melengkung runcing ke atas menyerupai tanduk kerbau (gonjong). Berbentuk rumah panggung dengan tiang kayu diletakkan di atas batu datar.',
+        food: 'Rendang',
+        foodDesc: 'Olahan daging sapi yang dimasak perlahan bersama santan dan aneka rempah (serai, lengkuas, kunyit, cabai) hingga mengering dan menghitam.',
+        wisdomHouse: 'Tiang kayu bertumpu di atas batu datar (tidak ditanam ke tanah) sehingga lentur meredam getaran gempa bumi, dan atap runcing membuat air hujan cepat mengalir.',
+        wisdomFood: 'Dimasak lama dengan aneka rempah alami sebagai bahan pengawet tradisional agar tahan lama untuk bekal masyarakat Minangkabau yang gemar merantau.',
+        svgHouse: `<svg viewBox="0 0 220 125" class="w-full h-28"><rect width="220" height="125" rx="12" fill="#FEF3C7"/><ellipse cx="66" cy="110" rx="8" ry="4" fill="#6B7280"/><ellipse cx="95" cy="110" rx="8" ry="4" fill="#6B7280"/><ellipse cx="125" cy="110" rx="8" ry="4" fill="#6B7280"/><ellipse cx="154" cy="110" rx="8" ry="4" fill="#6B7280"/><rect x="63" y="90" width="6" height="20" fill="#7C2D12"/><rect x="92" y="90" width="6" height="20" fill="#7C2D12"/><rect x="122" y="90" width="6" height="20" fill="#7C2D12"/><rect x="151" y="90" width="6" height="20" fill="#7C2D12"/><polygon points="52,64 168,64 160,92 60,92" fill="#9A3412" stroke="#451A03" stroke-width="2"/><rect x="74" y="70" width="12" height="14" fill="#FDE68A"/><rect x="104" y="70" width="12" height="14" fill="#FDE68A"/><rect x="134" y="70" width="12" height="14" fill="#FDE68A"/><path d="M35 26 Q60 64 85 20 Q98 60 110 32 Q122 60 135 20 Q160 64 185 26 Q174 64 168 65 L52 65 Q46 64 35 26 Z" fill="#1F2937" stroke="#D97706" stroke-width="2"/></svg>`,
+        svgFood: `<svg viewBox="0 0 220 125" class="w-full h-28"><rect width="220" height="125" rx="12" fill="#FFEDD5"/><ellipse cx="110" cy="84" rx="66" ry="24" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/><ellipse cx="110" cy="82" rx="52" ry="18" fill="#15803D"/><rect x="78" y="68" width="24" height="15" rx="7" fill="#451A03"/><rect x="104" y="64" width="26" height="17" rx="8" fill="#5C2309"/><rect x="122" y="72" width="22" height="14" rx="7" fill="#3B1504"/><rect x="92" y="77" width="25" height="14" rx="7" fill="#6B270A"/><path d="M74 81 Q84 90 95 86" stroke="#DC2626" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>`
+      },
+      jateng: {
+        id: 'jateng',
+        num: 2,
+        name: 'Jawa Tengah',
+        tribe: 'Suku Jawa',
+        house: 'Rumah Joglo',
+        houseDesc: 'Memiliki empat tiang utama penyangga (soko guru) dari kayu jati dengan atap berbentuk limas menjulang serta ruang depan terbuka luas (pendopo).',
+        food: 'Lumpia Semarang & Gudeg',
+        foodDesc: 'Lumpia berisi rebung (tunas bambu muda), telur, dan udang berbalut kulit renyah; sedangkan Gudeg terbuat dari nangka muda yang dimasak santan dan gula aren.',
+        wisdomHouse: 'Pendopo yang luas dan tanpa sekat melambangkan sikap keterbukaan, keramahan kepada tamu, serta budaya musyawarah dan gotong royong warga desa.',
+        wisdomFood: 'Mengolah bahan sederhana dari pekarangan (rebung bambu dan nangka muda) menjadi sajian lezat bernilai tinggi serta memadukan akulturasi budaya yang harmonis.',
+        svgHouse: `<svg viewBox="0 0 220 125" class="w-full h-28"><rect width="220" height="125" rx="12" fill="#FEF9C3"/><rect x="42" y="104" width="136" height="8" rx="3" fill="#92400E"/><rect x="54" y="78" width="6" height="26" fill="#78350F"/><rect x="86" y="78" width="7" height="26" fill="#451A03"/><rect x="127" y="78" width="7" height="26" fill="#451A03"/><rect x="160" y="78" width="6" height="26" fill="#78350F"/><rect x="93" y="78" width="34" height="26" fill="#FDE68A" stroke="#78350F" stroke-width="1.5"/><polygon points="110,22 82,54 138,54" fill="#B45309" stroke="#451A03" stroke-width="2"/><polygon points="82,54 44,78 176,78 138,54" fill="#D97706" stroke="#451A03" stroke-width="2"/></svg>`,
+        svgFood: `<svg viewBox="0 0 220 125" class="w-full h-28"><rect width="220" height="125" rx="12" fill="#FEF3C7"/><ellipse cx="110" cy="86" rx="64" ry="23" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/><rect x="68" y="66" width="56" height="15" rx="7" transform="rotate(-12 95 74)" fill="#F59E0B" stroke="#92400E" stroke-width="2"/><rect x="82" y="74" width="58" height="15" rx="7" transform="rotate(-8 112 82)" fill="#FBBF24" stroke="#92400E" stroke-width="2"/><ellipse cx="145" cy="86" rx="14" ry="7" fill="#7C2D12"/></svg>`
+      },
+      sulsel: {
+        id: 'sulsel',
+        num: 3,
+        name: 'Sulawesi Selatan',
+        tribe: 'Suku Toraja, Bugis & Makassar',
+        house: 'Tongkonan & Bola Soba',
+        houseDesc: 'Tongkonan berbentuk rumah panggung megah berukir warna merah-hitam-kuning-putih dengan atap melengkung menyerupai perahu yang selalu menghadap ke utara.',
+        food: 'Coto Makassar & Pallubasa',
+        foodDesc: 'Sup daging sapi berkuah kental kaya rempah (kacang tanah sangrai, ketumbar, jintan, serai) disajikan hangat bersama ketupat atau burasa.',
+        wisdomHouse: 'Kolong rumah panggung melindungi penghuni dari banjir dan hewan liar, serta melambangkan keselarasan alam, penghormatan leluhur, dan gotong royong keluarga besar.',
+        wisdomFood: 'Memanfaatkan puluhan rempah Nusantara yang menghangatkan tubuh serta tradisi menyantap bersama untuk mempererat kebersamaan (sipakatau & sipakalebbi).',
+        svgHouse: `<svg viewBox="0 0 220 125" class="w-full h-28"><rect width="220" height="125" rx="12" fill="#CCFBF1"/><rect x="74" y="82" width="6" height="31" fill="#451A03"/><rect x="96" y="82" width="6" height="31" fill="#451A03"/><rect x="118" y="82" width="6" height="31" fill="#451A03"/><rect x="140" y="82" width="6" height="31" fill="#451A03"/><rect x="70" y="60" width="80" height="23" fill="#991B1B" stroke="#1F2937" stroke-width="2"/><rect x="82" y="65" width="12" height="12" fill="#FBBF24"/><rect x="126" y="65" width="12" height="12" fill="#FBBF24"/><path d="M40 22 Q110 62 180 22 L156 60 L64 60 Z" fill="#1F2937" stroke="#DC2626" stroke-width="2.5"/></svg>`,
+        svgFood: `<svg viewBox="0 0 220 125" class="w-full h-28"><rect width="220" height="125" rx="12" fill="#E0F2FE"/><path d="M62 64 Q62 102 110 102 Q158 102 158 64 Z" fill="#0F766E" stroke="#042F2E" stroke-width="2"/><ellipse cx="110" cy="64" rx="48" ry="14" fill="#92400E" stroke="#FDE68A" stroke-width="2"/><circle cx="96" cy="63" r="6" fill="#451A03"/><circle cx="114" cy="66" r="7" fill="#5C2309"/><circle cx="126" cy="61" r="5" fill="#451A03"/><polygon points="168,76 184,66 196,80 180,92" fill="#84CC16" stroke="#365314" stroke-width="1.5"/></svg>`
+      },
+      kalimantan: {
+        id: 'kalimantan',
+        num: 4,
+        name: 'Kalimantan',
+        tribe: 'Suku Dayak & Banjar',
+        house: 'Rumah Betang & Bubungan Tinggi',
+        houseDesc: 'Rumah Betang adalah rumah panggung kayu ulin yang sangat panjang (bisa mencapai 100 meter lebih) dan dihuni bersama oleh puluhan keluarga.',
+        food: 'Soto Banjar',
+        foodDesc: 'Soto ayam berkuah harum rempah kayu manis, cengkeh, pala, dan kapulaga, disajikan bersama ketupat, perkedel kentang, dan telur rebus.',
+        wisdomHouse: 'Dibangun tinggi di dekat sungai untuk menghindari banjir pasang sungai dan binatang buas, serta menumbuhkan rasa persatuan, toleransi, dan keamanan bersama.',
+        wisdomFood: 'Memanfaatkan kekayaan rempah jalur perdagangan sungai di Kalimantan yang memberi aroma wangi khas dan menghangatkan tubuh.',
+        svgHouse: `<svg viewBox="0 0 220 125" class="w-full h-28"><rect width="220" height="125" rx="12" fill="#DCFCE7"/><path d="M12 112 Q60 106 110 112 T208 112 L208 122 L12 122 Z" fill="#38BDF8" opacity="0.65"/><rect x="32" y="74" width="5" height="36" fill="#451A03"/><rect x="70" y="74" width="5" height="36" fill="#451A03"/><rect x="108" y="74" width="5" height="36" fill="#451A03"/><rect x="146" y="74" width="5" height="36" fill="#451A03"/><rect x="184" y="74" width="5" height="36" fill="#451A03"/><rect x="24" y="52" width="172" height="23" rx="2" fill="#92400E" stroke="#451A03" stroke-width="2"/><polygon points="34,34 186,34 202,52 18,52" fill="#7C2D12" stroke="#451A03" stroke-width="2"/></svg>`,
+        svgFood: `<svg viewBox="0 0 220 125" class="w-full h-28"><rect width="220" height="125" rx="12" fill="#FEF9C3"/><path d="M62 64 Q62 102 110 102 Q158 102 158 64 Z" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/><ellipse cx="110" cy="64" rx="48" ry="14" fill="#FDE047" stroke="#CA8A04" stroke-width="1.5"/><ellipse cx="95" cy="63" rx="9" ry="6" fill="#FFFFFF"/><circle cx="95" cy="63" r="3.5" fill="#F59E0B"/><ellipse cx="122" cy="65" rx="10" ry="6" fill="#B45309"/></svg>`
+      },
+      bali: {
+        id: 'bali',
+        num: 5,
+        name: 'Bali',
+        tribe: 'Suku Bali',
+        house: 'Gapura Candi Bentar & Bale Adat',
+        houseDesc: 'Kompleks rumah tradisional Bali terdiri atas beberapa bangunan terpisah (bale) di dalam satu pekarangan asri dengan gerbang kembar terbelah dua (Candi Bentar).',
+        food: 'Ayam Betutu',
+        foodDesc: 'Ayam utuh yang dibumbui "base genep" (bumbu lengkap Bali), dibungkus daun pisang, lalu dipanggang atau dikukus perlahan hingga empuk.',
+        wisdomHouse: 'Mengikuti filosofi "Tri Hita Karana" — menjaga keseimbangan hubungan antara manusia dengan Tuhan, sesama manusia, dan alam sekitar (ruang terbuka hijau).',
+        wisdomFood: 'Penggunaan daun pisang alami sebagai pembungkus menjaga aroma rempah tetap harum sekaligus ramah lingkungan tanpa sampah plastik.',
+        svgHouse: `<svg viewBox="0 0 220 125" class="w-full h-28"><rect width="220" height="125" rx="12" fill="#FFEDD5"/><rect x="44" y="104" width="132" height="8" rx="3" fill="#78350F"/><polygon points="94,28 94,104 58,104 72,70 66,70 80,46 76,46" fill="#9A3412" stroke="#451A03" stroke-width="2"/><polygon points="126,28 126,104 162,104 148,70 154,70 140,46 144,46" fill="#9A3412" stroke="#451A03" stroke-width="2"/><circle cx="44" cy="82" r="14" fill="#16A34A"/><circle cx="176" cy="82" r="14" fill="#16A34A"/></svg>`,
+        svgFood: `<svg viewBox="0 0 220 125" class="w-full h-28"><rect width="220" height="125" rx="12" fill="#DCFCE7"/><ellipse cx="110" cy="86" rx="66" ry="23" fill="#FFFFFF" stroke="#15803D" stroke-width="2.5"/><ellipse cx="110" cy="83" rx="52" ry="17" fill="#22C55E"/><ellipse cx="108" cy="76" rx="28" ry="15" fill="#B45309" stroke="#7C2D12" stroke-width="2"/><path d="M132 72 L148 64 L151 71 L135 79 Z" fill="#D97706" stroke="#7C2D12" stroke-width="1.5"/></svg>`
+      },
+      papua: {
+        id: 'papua',
+        num: 6,
+        name: 'Papua',
+        tribe: 'Suku Dani',
+        house: 'Rumah Honai',
+        houseDesc: 'Rumah bundar berukuran mungil beratap jerami tebal melengkung seperti jamur, berdinding kayu, berlantai tanah/jerami, dan sengaja dibuat tanpa jendela.',
+        food: 'Papeda & Ikan Kuah Kuning',
+        foodDesc: 'Bubur sari tepung sagu berwarna bening bertekstur kenyal yang disantap bersama ikan tongkol/mubara berkuah kuning kunyit segar.',
+        wisdomHouse: 'Terletak di pegunungan Lembah Baliem yang sangat dingin; bentuk bundar tanpa jendela dan atap jerami tebal dirancang untuk menahan angin dan menyimpan kehangatan.',
+        wisdomFood: 'Masyarakat Papua memanfaatkan hutan sagu alami sebagai sumber karbohidrat utama secara lestari tanpa merusak hutan, dengan ikan segar tangkapan lokal.',
+        svgHouse: `<svg viewBox="0 0 220 125" class="w-full h-28"><rect width="220" height="125" rx="12" fill="#E0E7FF"/><polygon points="20,110 75,44 130,110" fill="#93C5FD" opacity="0.55"/><rect x="76" y="74" width="68" height="36" rx="6" fill="#92400E" stroke="#451A03" stroke-width="2"/><path d="M101 110 L101 90 Q110 83 119 90 L119 110 Z" fill="#292524"/><path d="M68 76 C68 30, 152 30, 152 76 Z" fill="#D97706" stroke="#78350F" stroke-width="2"/></svg>`,
+        svgFood: `<svg viewBox="0 0 220 125" class="w-full h-28"><rect width="220" height="125" rx="12" fill="#FEF3C7"/><path d="M60 64 Q60 102 110 102 Q160 102 160 64 Z" fill="#7C2D12" stroke="#451A03" stroke-width="2"/><ellipse cx="110" cy="64" rx="50" ry="15" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/><ellipse cx="102" cy="62" rx="18" ry="8" fill="#F8FAFC" opacity="0.88"/><line x1="88" y1="40" x2="112" y2="68" stroke="#78350F" stroke-width="3" stroke-linecap="round"/><line x1="98" y1="38" x2="116" y2="67" stroke="#92400E" stroke-width="3" stroke-linecap="round"/><ellipse cx="132" cy="66" rx="11" ry="6" fill="#EA580C"/></svg>`
+      }
+    };
+
+    const visitedRegions = new Set();
+
+    // =========================================================================
+    // 3. NAVIGASI 6 TAHAP INTERAKTIF
+    // =========================================================================
+    const stagesMeta = [
+      { num: 1, title: '1. Cover & Tepuk', caption: 'Tahap 1 dari 6 • Cover Pembuka & Ice Breaking Tepuk Nusantara (Menit 00–03)' },
+      { num: 2, title: '2. Tebak Misteri', caption: 'Tahap 2 dari 6 • Apersepsi Tebak Gambar Misteri & Tujuan Belajar (Menit 03–05)' },
+      { num: 3, title: '3. Peta Nusantara', caption: 'Tahap 3 dari 6 • Menu Utama Peta Interaktif Nusantara (Menit 05–10)' },
+      { num: 4, title: '4. Misi & Timer 8\'', caption: 'Tahap 4 dari 6 • Misi Kelompok Kooperatif & Timer 8 Menit (Menit 10–20)' },
+      { num: 5, title: '5. Roda NHT & Skor', caption: 'Tahap 5 dari 6 • Roda Undian Nomor Kepala NHT & Papan Skor (Menit 20–25)' },
+      { num: 6, title: '6. Wordwall & Refleksi', caption: 'Tahap 6 dari 6 • Gerbang Wordwall, Gameshow Quiz & Refleksi 5 Jari (Menit 25–35)' }
+    ];
+
+    let currentStage = 1;
+
+    function renderStageNav() {
+      const nav = document.getElementById('stage-nav');
+      nav.innerHTML = stagesMeta.map(st => {
+        const active = st.num === currentStage;
+        return `
+          <button type="button" onclick="goToStage(${st.num})"
+            class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer border ${
+              active
+                ? 'bg-terakota text-white border-terakota shadow-xs'
+                : 'bg-amber-50/80 text-gray-700 border-amber-200 hover:bg-amber-100'
+            }">
+            ${st.title}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function goToStage(num) {
+      if (num < 1 || num > 6) return;
+      playSound('click');
+      currentStage = num;
+
+      document.querySelectorAll('.stage-panel').forEach(panel => panel.classList.add('hidden'));
+      const activePanel = document.getElementById(`stage-${num}`);
+      activePanel.classList.remove('hidden');
+
+      const meta = stagesMeta[num - 1];
+      document.getElementById('footer-stage-caption').textContent = meta.caption;
+      document.getElementById('btn-prev-stage').disabled = num === 1;
+      document.getElementById('btn-next-stage').disabled = num === 6;
+
+      if (num === 5) drawNHTWheel();
+      renderStageNav();
+    }
+
+    function prevStage() { goToStage(currentStage - 1); }
+    function nextStage() { goToStage(currentStage + 1); }
+
+    // =========================================================================
+    // 4. TAHAP 1: ICE BREAKING "TEPUK NUSANTARA"
+    // =========================================================================
+    document.getElementById('btn-tepuk-nusantara').addEventListener('click', () => {
+      const btn = document.getElementById('btn-tepuk-nusantara');
+      btn.disabled = true;
+      btn.textContent = '👏 Sedang Berlangsung...';
+
+      [0, 1, 2].forEach(idx => {
+        const el = document.getElementById(`tepuk-step-${idx}`);
+        el.classList.remove('bg-emas', 'text-terakota', 'scale-105', 'border-white');
+        el.classList.add('bg-black/25');
+      });
+
+      const sequence = [
+        { step: 0, delay: 0 },
+        { step: 1, delay: 1100 },
+        { step: 2, delay: 2200 }
+      ];
+
+      sequence.forEach(({ step, delay }) => {
+        setTimeout(() => {
+          playSound('clap');
+          setTimeout(() => playSound('clap'), 150);
+          setTimeout(() => playSound('clap'), 300);
+
+          const card = document.getElementById(`tepuk-step-${step}`);
+          card.classList.remove('bg-black/25');
+          card.classList.add('bg-emas', 'text-terakota', 'scale-105', 'border-white', 'animate-clap');
+          const sub = card.querySelector('p.text-xs');
+          if (sub) sub.classList.replace('text-amber-200', 'text-terakota');
+
+          if (step === 2) {
+            setTimeout(() => playSound('fanfare'), 420);
+            setTimeout(() => {
+              btn.disabled = false;
+              btn.textContent = '🥁 Ulangi Tepuk Nusantara!';
+            }, 900);
+          }
+        }, delay);
+      });
+    });
+
+    // =========================================================================
+    // 5. TAHAP 2: TEBAK GAMBAR MISTERI
+    // =========================================================================
+    function revealMystery(num) {
+      const curtain = document.getElementById(`mystery-curtain-${num}`);
+      const reveal = document.getElementById(`mystery-reveal-${num}`);
+      if (!curtain.classList.contains('hidden')) {
+        playSound('ting');
+        curtain.classList.add('hidden');
+        reveal.classList.remove('hidden');
+      }
+    }
+
+    function resetMysteryCards() {
+      playSound('click');
+      [1, 2].forEach(num => {
+        document.getElementById(`mystery-curtain-${num}`).classList.remove('hidden');
+        document.getElementById(`mystery-reveal-${num}`).classList.add('hidden');
+        const sub = document.getElementById(`tepuk-step-${num}`)?.querySelector('p.text-xs');
+        if (sub) sub.classList.replace('text-terakota', 'text-amber-200');
+      });
+    }
+
+    // =========================================================================
+    // 6. TAHAP 3: PETA INTERAKTIF NUSANTARA & MODAL KARTU BUDAYA
+    // =========================================================================
+    function renderMapQuickButtons() {
+      const container = document.getElementById('map-quick-buttons');
+      container.innerHTML = Object.values(regionsData).map(reg => {
+        const done = visitedRegions.has(reg.id);
+        return `
+          <button type="button" onclick="openRegionModal('${reg.id}')"
+            class="px-3 py-2.5 rounded-2xl border-2 text-xs font-extrabold flex items-center justify-between transition cursor-pointer ${
+              done
+                ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
+                : 'bg-kremSoft border-amber-200 hover:border-terakota text-terakota'
+            }">
+            <span>${reg.num}. ${reg.name}</span>
+            <span>${done ? '⭐' : '📍'}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openRegionModal(regionId) {
+      const reg = regionsData[regionId];
+      if (!reg) return;
+      playSound('ting');
+
+      visitedRegions.add(regionId);
+      const starEl = document.getElementById(`star-${regionId}`);
+      if (starEl) starEl.textContent = '⭐';
+      document.getElementById('map-progress-badge').textContent = `${visitedRegions.size} / 6 Pulau Dijelajahi ⭐`;
+      renderMapQuickButtons();
+
+      const modal = document.getElementById('region-modal');
+      const content = document.getElementById('region-modal-content');
+
+      content.innerHTML = `
+        <div class="p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-amber-100 pb-3">
+            <div>
+              <span class="inline-block text-xs font-extrabold px-3 py-0.5 rounded-full bg-amber-100 text-terakota">
+                Pin #${reg.num} • ${reg.tribe}
+              </span>
+              <h3 class="text-2xl sm:text-3xl font-bold text-terakota mt-1">${reg.name}</h3>
+            </div>
+            <button type="button" onclick="closeRegionModal()"
+              class="px-4 py-2 rounded-2xl bg-terakota hover:bg-terakotaBright text-white font-extrabold text-xs sm:text-sm shadow cursor-pointer">
+              🗺️ Kembali ke Peta
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-amber-50/80 border-2 border-amber-200 p-4 space-y-2">
+              ${reg.svgHouse}
+              <span class="text-[11px] font-extrabold uppercase text-amber-700 block">🏠 Rumah Adat</span>
+              <h4 class="text-lg font-bold text-terakota">${reg.house}</h4>
+              <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">${reg.houseDesc}</p>
+            </div>
+
+            <div class="rounded-2xl bg-teal-50/80 border-2 border-teal-200 p-4 space-y-2">
+              ${reg.svgFood}
+              <span class="text-[11px] font-extrabold uppercase text-zamrud block">🍲 Makanan Khas</span>
+              <h4 class="text-lg font-bold text-zamrudDark">${reg.food}</h4>
+              <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">${reg.foodDesc}</p>
+            </div>
+          </div>
+
+          <!-- Kotak Rahasia Kearifan Lokal (Tebak Dulu Sebelum Dibuka) -->
+          <div id="modal-wisdom-trigger">
+            <button type="button" onclick="revealModalWisdom()"
+              class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-zamrud to-biruLaut hover:opacity-95 text-white font-black text-sm sm:text-base shadow-md flex items-center justify-center gap-2 cursor-pointer">
+              <span>💡 Buka Rahasia Kearifan Lokal (Tebak Dulu Bersama Siswa!)</span>
+            </button>
+          </div>
+
+          <div id="modal-wisdom-box" class="hidden animate-stage rounded-2xl bg-gradient-to-r from-amber-50 to-teal-50 border-2 border-zamrud p-4 space-y-2">
+            <span class="text-xs font-extrabold uppercase text-zamrudDark block">💡 Rahasia Kearifan Lokal ${reg.name}:</span>
+            <p class="text-xs sm:text-sm text-gray-800"><strong class="text-terakota">🏠 Arsitektur Rumah:</strong> ${reg.wisdomHouse}</p>
+            <p class="text-xs sm:text-sm text-gray-800"><strong class="text-zamrudDark">🍲 Kuliner Tradisional:</strong> ${reg.wisdomFood}</p>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+    }
+
+    function revealModalWisdom() {
+      playSound('correct');
+      document.getElementById('modal-wisdom-trigger').classList.add('hidden');
+      document.getElementById('modal-wisdom-box').classList.remove('hidden');
+    }
+
+    function closeRegionModal() {
+      playSound('click');
+      document.getElementById('region-modal').classList.add('hidden');
+    }
+
+    document.getElementById('region-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'region-modal') closeRegionModal();
+    });
+
+    // =========================================================================
+    // 7. TAHAP 4: TIMER DIGITAL MUNDUR 08:00
+    // =========================================================================
+    let groupTimerTotal = 8 * 60;
+    let groupTimerLeft = 8 * 60;
+    let groupTimerInterval = null;
+
+    function updateGroupTimerUI() {
+      const mins = Math.floor(groupTimerLeft / 60);
+      const secs = groupTimerLeft % 60;
+      const display = document.getElementById('timer-display');
+      const ring = document.getElementById('timer-ring');
+
+      display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      const circumference = 490;
+      const ratio = groupTimerTotal > 0 ? groupTimerLeft / groupTimerTotal : 0;
+      ring.style.strokeDashoffset = circumference * (1 - ratio);
+
+      if (groupTimerLeft <= 60 && groupTimerLeft > 0) {
+        ring.style.stroke = '#DC2626';
+        display.classList.remove('text-zamrudDark');
+        display.classList.add('text-rose-600');
+      } else {
+        ring.style.stroke = '#0F766E';
+        display.classList.remove('text-rose-600');
+        display.classList.add('text-zamrudDark');
+      }
+    }
+
+    function startGroupTimer() {
+      if (groupTimerInterval || groupTimerLeft <= 0) return;
+      playSound('click');
+      document.getElementById('timer-status-text').textContent = 'Misi Sedang Berjalan...';
+      groupTimerInterval = setInterval(() => {
+        if (groupTimerLeft > 0) {
+          groupTimerLeft--;
+          if (groupTimerLeft <= 10 && groupTimerLeft > 0) playSound('tick');
+          updateGroupTimerUI();
+        } else {
+          clearInterval(groupTimerInterval);
+          groupTimerInterval = null;
+          document.getElementById('timer-status-text').textContent = '⏰ Waktu Diskusi Selesai!';
+          playSound('bell');
+        }
+      }, 1000);
+    }
+
+    function pauseGroupTimer() {
+      playSound('click');
+      clearInterval(groupTimerInterval);
+      groupTimerInterval = null;
+      document.getElementById('timer-status-text').textContent = 'Dijeda';
+    }
+
+    function resetGroupTimer() {
+      playSound('click');
+      clearInterval(groupTimerInterval);
+      groupTimerInterval = null;
+      groupTimerTotal = 8 * 60;
+      groupTimerLeft = 8 * 60;
+      document.getElementById('timer-status-text').textContent = 'Siap Dimulai';
+      updateGroupTimerUI();
+    }
+
+    function adjustGroupTimer(deltaSec) {
+      playSound('click');
+      groupTimerLeft = Math.max(30, groupTimerLeft + deltaSec);
+      groupTimerTotal = Math.max(groupTimerTotal, groupTimerLeft);
+      updateGroupTimerUI();
+    }
+
+    // =========================================================================
+    // 8. TAHAP 5: RODA PUTAR NOMOR KEPALA NHT & PAPAN SKOR
+    // =========================================================================
+    const wheelColors = ['#DC2626', '#D97706', '#0F766E', '#0369A1', '#7C3AED'];
+    let wheelAngle = 0;
+    let isWheelSpinning = false;
+
+    const nhtRoster = {
+      1: { tongkonan: 'Andi (Ketua)', gadang: 'Eka (Ketua)', joglo: 'Indah (Ketua)' },
+      2: { tongkonan: 'Bunga (Pencatat)', gadang: 'Fajar (Pencatat)', joglo: 'Joko (Pencatat)' },
+      3: { tongkonan: 'Cakra (Penjelajah Peta)', gadang: 'Gita (Penjelajah Peta)', joglo: 'Kirana (Penjelajah Peta)' },
+      4: { tongkonan: 'Dinda (Juru Bicara)', gadang: 'Hadi (Juru Bicara)', joglo: 'Lutfi (Juru Bicara)' },
+      5: { tongkonan: 'Nomor 4: Dinda (Perwakilan)', gadang: 'Nomor 4: Hadi (Perwakilan)', joglo: 'Mira (Pengatur Waktu)' }
+    };
+
+    function drawNHTWheel() {
+      const canvas = document.getElementById('wheel-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 6;
+      const sliceAngle = (2 * Math.PI) / 5;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < 5; i++) {
+        const start = wheelAngle + i * sliceAngle;
+        const end = start + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = wheelColors[i];
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
+
+        // Teks Nomor Kepala
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 30px Fredoka, sans-serif';
+        ctx.fillText(`No. ${i + 1}`, radius - 24, 10);
+        ctx.restore();
+      }
+
+      // Lingkaran Tengah
+      ctx.beginPath();
+      ctx.arc(cx, cy, 26, 0, 2 * Math.PI);
+      ctx.fillStyle = '#FFFDF7';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#7C2D12';
+      ctx.stroke();
+    }
+
+    function spinNHTWheel() {
+      if (isWheelSpinning) return;
+      isWheelSpinning = true;
+      const btn = document.getElementById('btn-spin-wheel');
+      btn.disabled = true;
+
+      const extraSpins = 5 + Math.random() * 4;
+      const targetRotation = wheelAngle + extraSpins * 2 * Math.PI;
+      const duration = 2800;
+      const startTime = performance.now();
+      const startAngle = wheelAngle;
+      let lastSlice = -1;
+
+      function animateWheel(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easeOut = 1 - Math.pow(1 - progress, 4);
+        wheelAngle = startAngle + (targetRotation - startAngle) * easeOut;
+
+        drawNHTWheel();
+
+        const currentSlice = Math.floor(((wheelAngle % (2 * Math.PI)) / (2 * Math.PI)) * 5);
+        if (currentSlice !== lastSlice) {
+          playSound('tick');
+          lastSlice = currentSlice;
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animateWheel);
+        } else {
+          isWheelSpinning = false;
+          btn.disabled = false;
+          playSound('fanfare');
+
+          // Hitung irisan di bawah jarum atas (-PI/2)
+          const sliceAngle = (2 * Math.PI) / 5;
+          const pointerAngle = (3 * Math.PI) / 2;
+          const normalized = ((pointerAngle - (wheelAngle % (2 * Math.PI))) + 2 * Math.PI) % (2 * Math.PI);
+          const pickedIndex = Math.floor(normalized / sliceAngle);
+          const pickedNum = pickedIndex + 1;
+
+          document.getElementById('nht-picked-number').textContent = `NOMOR KEPALA ${pickedNum}`;
+          const roster = nhtRoster[pickedNum];
+          document.getElementById('nht-speakers-list').innerHTML = `
+            <div class="animate-stage bg-sky-100 p-2.5 rounded-xl border-2 border-biruLaut text-center">
+              <span class="block text-[10px] font-extrabold text-biruLaut uppercase">Tim Tongkonan</span>
+              <strong class="text-gray-900">${roster.tongkonan}</strong>
+            </div>
+            <div class="animate-stage bg-amber-100 p-2.5 rounded-xl border-2 border-terakota text-center">
+              <span class="block text-[10px] font-extrabold text-terakota uppercase">Tim Gadang</span>
+              <strong class="text-gray-900">${roster.gadang}</strong>
+            </div>
+            <div class="animate-stage bg-teal-100 p-2.5 rounded-xl border-2 border-zamrud text-center">
+              <span class="block text-[10px] font-extrabold text-zamrudDark uppercase">Tim Joglo</span>
+              <strong class="text-gray-900">${roster.joglo}</strong>
+            </div>
+          `;
+        }
+      }
+
+      requestAnimationFrame(animateWheel);
+    }
+
+    // Stopwatch 1 Menit Presentasi
+    let presTimeLeft = 60;
+    let presInterval = null;
+
+    function startPresTimer() {
+      if (presInterval) return;
+      playSound('click');
+      presInterval = setInterval(() => {
+        if (presTimeLeft > 0) {
+          presTimeLeft--;
+          const m = Math.floor(presTimeLeft / 60);
+          const s = presTimeLeft % 60;
+          document.getElementById('pres-timer-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        } else {
+          clearInterval(presInterval);
+          presInterval = null;
+          playSound('bell');
+        }
+      }, 1000);
+    }
+
+    function resetPresTimer() {
+      playSound('click');
+      clearInterval(presInterval);
+      presInterval = null;
+      presTimeLeft = 60;
+      document.getElementById('pres-timer-display').textContent = '01:00';
+    }
+
+    // Skor Bintang Kelompok
+    const teamScores = { tongkonan: 0, gadang: 0, joglo: 0 };
+    function updateTeamScore(team, delta) {
+      playSound(delta > 0 ? 'correct' : 'click');
+      teamScores[team] = Math.max(0, teamScores[team] + delta);
+      document.getElementById(`score-${team}`).textContent = teamScores[team];
+    }
+
+    // =========================================================================
+    // 9. TAHAP 6: GERBANG WORDWALL, GAMESHOW QUIZ & REFLEKSI 5 JARI
+    // =========================================================================
+    function updateWordwallQR() {
+      playSound('click');
+      const rawUrl = document.getElementById('wordwall-url-input').value.trim() || 'https://wordwall.net';
+      document.getElementById('wordwall-launch-link').href = rawUrl;
+      document.getElementById('wordwall-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=${encodeURIComponent(rawUrl)}`;
+    }
+
+    const gameshowQuestions = [
+      {
+        q: 'Soal 1/5: Rumah adat Sumatera Barat yang atapnya melengkung runcing menyerupai tanduk kerbau disebut...',
+        options: ['A. Rumah Joglo', 'B. Rumah Gadang', 'C. Rumah Honai', 'D. Rumah Betang'],
+        correct: 1
+      },
+      {
+        q: 'Soal 2/5: Mengapa Rumah Honai di pegunungan Papua dibuat bundar kecil, beratap jerami tebal, dan tanpa jendela?',
+        options: [
+          'A. Agar mudah dipindahkan ke tepi pantai',
+          'B. Untuk menahan angin dingin pegunungan dan menjaga kehangatan',
+          'C. Karena kayu di hutan Papua sangat sedikit',
+          'D. Supaya sinar matahari masuk sebanyak mungkin'
+        ],
+        correct: 1
+      },
+      {
+        q: 'Soal 3/5: Pasangan daerah, rumah adat, dan makanan khas dari Sulawesi Selatan yang tepat adalah...',
+        options: [
+          'A. Sulawesi Selatan – Tongkonan – Coto Makassar',
+          'B. Jawa Tengah – Joglo – Rendang',
+          'C. Bali – Honai – Ayam Betutu',
+          'D. Kalimantan – Gadang – Soto Banjar'
+        ],
+        correct: 0
+      },
+      {
+        q: 'Soal 4/5: Rendang dimasak lama dengan santan dan rempah alami hingga kering. Apa nilai kearifan lokal di baliknya?',
+        options: [
+          'A. Agar daging tidak memiliki rasa bumbu',
+          'B. Agar awet alami tanpa pengawet kimia untuk bekal merantau',
+          'C. Agar hanya bisa dimakan dalam satu jam',
+          'D. Supaya tidak memerlukan santan kelapa'
+        ],
+        correct: 1
+      },
+      {
+        q: 'Soal 5/5: Sikap terbaik siswa SD di era digital untuk melestarikan budaya makanan khas dan rumah adat Indonesia adalah...',
+        options: [
+          'A. Merasa malu makan makanan tradisional daerah',
+          'B. Hanya mau berteman dengan yang satu suku saja',
+          'C. Bangga mencicipi kuliner lokal dan mengenalkannya secara kreatif',
+          'D. Melupakan nama rumah adat karena dianggap kuno'
+        ],
+        correct: 2
+      }
+    ];
+
+    let gsIndex = 0;
+    let gsAnswered = false;
+    let gsDoubleActive = false;
+    let gsHiddenOptions = new Set();
+    let gsTimeLeft = 30;
+    let gsInterval = null;
+
+    function startGsQuestionTimer() {
+      clearInterval(gsInterval);
+      gsTimeLeft = 30;
+      document.getElementById('gs-timer-pill').textContent = `⏱️ ${gsTimeLeft}d`;
+      gsInterval = setInterval(() => {
+        if (gsAnswered) {
+          clearInterval(gsInterval);
+          return;
+        }
+        if (gsTimeLeft > 0) {
+          gsTimeLeft--;
+          document.getElementById('gs-timer-pill').textContent = `⏱️ ${gsTimeLeft}d`;
+        } else {
+          clearInterval(gsInterval);
+        }
+      }, 1000);
+    }
+
+    function renderGameshowQuestion() {
+      const body = document.getElementById('gameshow-body');
+      if (gsIndex >= gameshowQuestions.length) {
+        clearInterval(gsInterval);
+        body.innerHTML = `
+          <div class="animate-stage rounded-2xl bg-gradient-to-r from-amber-100 to-teal-100 border-2 border-emas p-6 text-center space-y-3">
+            <span class="text-4xl block">🏆</span>
+            <h4 class="text-xl sm:text-2xl font-bold text-terakota">Semua 5 Soal Gameshow Selesai!</h4>
+            <p class="text-sm text-gray-700">Luar biasa, seluruh kelompok telah menjawab dengan antusias! Klik tombol Ulang jika ingin bermain kembali.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const item = gameshowQuestions[gsIndex];
+      startGsQuestionTimer();
+
+      body.innerHTML = `
+        <div class="space-y-4">
+          <div class="rounded-2xl bg-kremSoft border-2 border-amber-200 p-4 sm:p-5">
+            ${gsDoubleActive ? '<span class="inline-block mb-1.5 px-2.5 py-0.5 rounded-full bg-purple-600 text-white text-[11px] font-black">⚡ DOUBLE SCORE AKTIF (+20 POIN)!</span>' : ''}
+            <p class="text-base sm:text-lg font-extrabold text-gray-900">${item.q}</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${item.options.map((opt, idx) => {
+              const hiddenBy5050 = gsHiddenOptions.has(idx);
+              return `
+                <button type="button" ${hiddenBy5050 ? 'disabled' : ''} onclick="answerGameshow(${idx})"
+                  id="gs-opt-${idx}"
+                  class="text-left p-4 rounded-2xl border-2 text-xs sm:text-sm font-bold transition ${
+                    hiddenBy5050
+                      ? 'opacity-20 bg-gray-100 border-gray-200 cursor-not-allowed'
+                      : 'bg-white border-amber-200 hover:border-biruLaut hover:bg-sky-50 text-gray-800 cursor-pointer shadow-xs'
+                  }">
+                  ${opt}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div id="gs-feedback-bar" class="hidden animate-stage rounded-2xl p-4 bg-emerald-50 border-2 border-emerald-400 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="gs-award-label" class="text-xs sm:text-sm font-extrabold text-emerald-900">🎉 Benar! Berikan poin ke tim penjawab:</span>
+              <button type="button" onclick="awardGsPoints('tongkonan')" class="px-3 py-1.5 rounded-xl bg-biruLaut text-white font-bold text-xs cursor-pointer">+Tim Tongkonan</button>
+              <button type="button" onclick="awardGsPoints('gadang')" class="px-3 py-1.5 rounded-xl bg-terakota text-white font-bold text-xs cursor-pointer">+Tim Gadang</button>
+              <button type="button" onclick="awardGsPoints('joglo')" class="px-3 py-1.5 rounded-xl bg-zamrud text-white font-bold text-xs cursor-pointer">+Tim Joglo</button>
+            </div>
+            <button type="button" onclick="nextGameshowQuestion()" class="px-4 py-2 rounded-xl bg-emas hover:bg-amber-400 text-terakota font-black text-xs sm:text-sm shadow cursor-pointer">
+              Soal Berikutnya ▶
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function answerGameshow(chosenIdx) {
+      if (gsAnswered) return;
+      gsAnswered = true;
+      clearInterval(gsInterval);
+
+      const item = gameshowQuestions[gsIndex];
+      const isRight = chosenIdx === item.correct;
+      playSound(isRight ? 'correct' : 'wrong');
+
+      item.options.forEach((_, idx) => {
+        const btn = document.getElementById(`gs-opt-${idx}`);
+        if (!btn) return;
+        btn.disabled = true;
+        if (idx === item.correct) {
+          btn.classList.remove('bg-white', 'border-amber-200');
+          btn.classList.add('bg-emerald-600', 'border-emerald-600', 'text-white');
+        } else if (idx === chosenIdx && !isRight) {
+          btn.classList.remove('bg-white', 'border-amber-200');
+          btn.classList.add('bg-rose-500', 'border-rose-500', 'text-white');
+        }
+      });
+
+      const pts = gsDoubleActive ? 20 : 10;
+      document.getElementById('gs-award-label').textContent = isRight
+        ? `🎉 Jawaban Tepat! Berikan +${pts} Bintang ke tim:`
+        : `💡 Jawaban Benar ditandai hijau! Klik Soal Berikutnya:`;
+      document.getElementById('gs-feedback-bar').classList.remove('hidden');
+    }
+
+    function awardGsPoints(team) {
+      const pts = gsDoubleActive ? 20 : 10;
+      updateTeamScore(team, pts);
+      gsDoubleActive = false;
+    }
+
+    function nextGameshowQuestion() {
+      playSound('click');
+      gsIndex++;
+      gsAnswered = false;
+      gsDoubleActive = false;
+      gsHiddenOptions.clear();
+      renderGameshowQuestion();
+    }
+
+    function usePower5050() {
+      if (gsAnswered || gsHiddenOptions.size > 0) return;
+      playSound('ting');
+      const correct = gameshowQuestions[gsIndex].correct;
+      const wrongIndices = [0, 1, 2, 3].filter(i => i !== correct);
+      gsHiddenOptions.add(wrongIndices[0]);
+      gsHiddenOptions.add(wrongIndices[1]);
+      document.getElementById('btn-power-5050').disabled = true;
+      document.getElementById('btn-power-5050').classList.add('opacity-40');
+      renderGameshowQuestion();
+    }
+
+    function usePowerDouble() {
+      if (gsAnswered || gsDoubleActive) return;
+      playSound('ting');
+      gsDoubleActive = true;
+      document.getElementById('btn-power-double').disabled = true;
+      document.getElementById('btn-power-double').classList.add('opacity-40');
+      renderGameshowQuestion();
+    }
+
+    function restartGameshow() {
+      playSound('click');
+      gsIndex = 0;
+      gsAnswered = false;
+      gsDoubleActive = false;
+      gsHiddenOptions.clear();
+      const b50 = document.getElementById('btn-power-5050');
+      const b2x = document.getElementById('btn-power-double');
+      b50.disabled = false; b50.classList.remove('opacity-40');
+      b2x.disabled = false; b2x.classList.remove('opacity-40');
+      renderGameshowQuestion();
+    }
+
+    // Refleksi 5 Jari + Confetti Celebration
+    function selectReflection(fingers) {
+      const box = document.getElementById('reflection-feedback');
+      const txt = document.getElementById('reflection-feedback-text');
+      box.classList.remove('hidden');
+
+      if (fingers === 5) {
+        playSound('fanfare');
+        txt.textContent = '🖐️ Luar Biasa! Seluruh Detektif Nusantara Sangat Paham & Bangga Budaya Indonesia!';
+        launchConfetti();
+      } else if (fingers === 3) {
+        playSound('ting');
+        txt.textContent = '🤟 Bagus Sekali! Terus eksplorasi Kartu Daerah di Bahan Ajar Digital ya!';
+      } else {
+        playSound('click');
+        txt.textContent = '☝️ Terima kasih sudah jujur! Ibu/Bapak Guru siap membimbing kembali bersama teman kelompok.';
+      }
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#F59E0B', '#DC2626', '#0F766E', '#0284C7', '#10B981'];
+      const pieces = Array.from({ length: 95 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: 8 + Math.random() * 8,
+        h: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2.5 + Math.random() * 4,
+        vx: (Math.random() - 0.5) * 2.5,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 8
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 150) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+
+    // =========================================================================
+    // INISIALISASI AWAL
+    // =========================================================================
+    renderStageNav();
+    renderMapQuickButtons();
+    updateGroupTimerUI();
+    drawNHTWheel();
+    renderGameshowQuestion();
+  </script>
+</body>
+</html>
